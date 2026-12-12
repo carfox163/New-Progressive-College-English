@@ -501,6 +501,53 @@ body.show-exzh .mcbtn .oz{display:block}
 .wordpop .wp-act .primary:hover{background:var(--accent2);color:#fff}
 .wordpop .wp-hint{font-size:11px;color:var(--muted);margin-top:8px;text-align:center}
 
+/* ===== 学生自学工具箱（清新墨绿，区别教师版靛蓝大屏工具） ===== */
+.selfbar{position:fixed;left:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;
+  align-items:flex-start;gap:10px;font-family:var(--sans)}
+.self-toggle{width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;
+  background:linear-gradient(150deg,#2b6a58,#164536);color:#fff;font-size:22px;
+  box-shadow:0 8px 24px rgba(43,106,88,.4);display:grid;place-items:center;transition:.2s}
+.self-toggle:hover{transform:scale(1.06)}
+.self-panel{width:300px;max-height:min(72vh,660px);overflow-y:auto;background:var(--card);
+  border:1px solid var(--line2);border-radius:16px;box-shadow:0 18px 50px rgba(20,40,30,.22);
+  padding:16px;display:none}
+.self-panel.open{display:block;animation:spIn .18s ease}
+@keyframes spIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.self-panel h4{margin:0 0 12px;font-size:14px;color:var(--accent2);display:flex;align-items:center;gap:6px}
+.self-tabs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.self-tabs button{flex:1;min-width:58px;border:1px solid var(--line2);background:var(--paper);
+  color:var(--ink2);border-radius:8px;padding:6px 4px;font-size:11.5px;font-weight:700;cursor:pointer}
+.self-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.self-body{min-height:80px;font-size:12.5px;color:var(--ink2)}
+.self-stat{display:flex;gap:8px;margin-bottom:12px}
+.self-stat div{flex:1;background:var(--accent-soft);border-radius:10px;padding:8px 6px;text-align:center}
+.self-stat b{display:block;font-size:19px;color:var(--accent2);font-variant-numeric:tabular-nums}
+.self-stat span{font-size:10.5px;color:var(--muted)}
+.self-list{list-style:none;margin:0;padding:0;max-height:280px;overflow-y:auto}
+.self-list li{display:flex;gap:6px;align-items:center;padding:7px 4px;border-bottom:1px dotted var(--line2)}
+.self-list .sw{flex:1;min-width:0}
+.self-list .sw b{font-family:var(--serif);font-size:14px;color:var(--accent2);cursor:pointer}
+.self-list .sw small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.self-list button{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:3px 7px;
+  font-size:11px;cursor:pointer;color:var(--ink2)}
+.self-list button:hover{border-color:var(--accent);color:var(--accent2)}
+.self-empty{color:var(--muted);font-size:12px;text-align:center;padding:16px 6px;line-height:1.7}
+.self-note textarea{width:100%;min-height:170px;border:1px solid var(--line2);border-radius:10px;
+  padding:10px;font-size:13px;line-height:1.7;color:var(--ink);resize:vertical;font-family:inherit;background:#fff}
+.self-note .nsave{font-size:11px;color:var(--muted);text-align:right;margin-top:5px;min-height:15px}
+.self-quiz .qw{font-family:var(--serif);font-size:24px;font-weight:800;color:var(--accent2);
+  text-align:center;margin:8px 0 12px;cursor:pointer}
+.self-quiz .qw::after{content:" 🔊";font-size:12px;opacity:.5}
+.self-quiz .qans{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:13px;
+  line-height:1.7;min-height:44px;color:var(--ink)}
+.self-quiz .qrow{display:flex;gap:8px;margin-top:10px}
+.self-quiz .qrow button{flex:1;border:1px solid var(--line2);background:var(--paper);color:var(--ink2);
+  border-radius:8px;padding:7px;font-size:12px;font-weight:700;cursor:pointer}
+.self-quiz .qrow button:hover{border-color:var(--accent);color:var(--accent2)}
+.self-foot{font-size:10.5px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.6}
+.wordpop .wp-fav{border-color:var(--accent)!important;color:var(--accent2)!important}
+.wordpop .wp-fav.on{background:var(--accent)!important;color:#fff!important}
+
 </style>
 </head>
 <body>
@@ -1113,13 +1160,25 @@ function vocabBlock(list, id, titleZh, titleEn, withSearch){
     pop.innerHTML = '<div class="wp-top"><span class="wp-w"></span><span class="wp-tag">生词释义</span></div>'
       + '<div class="wp-zh"></div><div class="wp-def"></div>'
       + '<div class="wp-ex" style="display:none"></div>'
-      + '<div class="wp-act"><button class="primary wp-speak">🔊 朗读</button><button class="wp-close">关闭</button></div>'
+      + '<div class="wp-act"><button class="primary wp-speak">🔊 朗读</button><button class="wp-fav">⭐ 收藏生词</button><button class="wp-close">关闭</button></div>'
       + '<div class="wp-hint">点例句可朗读 · Esc 关闭</div>';
     document.body.appendChild(pop);
     pop.querySelector('.wp-close').onclick = closePop;
     pop.querySelector('.wp-speak').onclick = ()=>{ if(curWord && typeof speakWord==='function') speakWord(curWord); };
+    pop.querySelector('.wp-fav').onclick = function(){
+      if(!curEntry) return;
+      if(typeof window.selfStudyToggleFav==='function') window.selfStudyToggleFav(curEntry);
+      syncFavBtn();
+    };
     pop.querySelector('.wp-ex').onclick = function(){ if(typeof speakWord==='function') speakWord(this.textContent.replace(/^🔊\s*/,'')); };
     return pop;
+  }
+  function syncFavBtn(){
+    if(!pop || !curEntry) return;
+    const b=pop.querySelector('.wp-fav');
+    const on=(typeof window.selfStudyHasFav==='function') && window.selfStudyHasFav(curEntry.w||curWord);
+    b.textContent=on?'★ 已收藏':'⭐ 收藏生词';
+    b.classList.toggle('on',on);
   }
   function closePop(){ if(pop) pop.classList.remove('show'); }
   function place(anchor){
@@ -1141,6 +1200,7 @@ function vocabBlock(list, id, titleZh, titleEn, withSearch){
     const exEl=pop.querySelector('.wp-ex');
     if(e.ex && e.ex.length){ exEl.textContent=e.ex[0]; exEl.style.display='block'; }
     else exEl.style.display='none';
+    syncFavBtn();
     pop.classList.add('show');
     if(anchor) place(anchor); else { pop.style.left=(innerWidth-pop.offsetWidth)/2+'px'; pop.style.top=(innerHeight-pop.offsetHeight)/2+'px'; }
     return true;
@@ -1653,6 +1713,122 @@ $('#homebtn').onclick = ()=>{
   if (location.hash.slice(1) === 'home') showHome(); else location.hash = 'home';
   closeSidebar();
 };
+
+/* ================= 学生自学工具箱 ================= */
+(function(){
+  const K={fav:'npce_fav_v1', notes:'npce_notes_v1', visited:'npce_visited_v1', known:'npce_known_v1'};
+  function load(k,d){ try{ return JSON.parse(localStorage.getItem(k)||'null')||d; }catch(e){ return d; } }
+  function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  let fav=load(K.fav,[]), notes=load(K.notes,{}), visited=load(K.visited,[]), known=load(K.known,{});
+  function favKey(w){ return String(w||'').trim().toLowerCase(); }
+  window.selfStudyHasFav=function(w){ return fav.some(x=>favKey(x.w)===favKey(w)); };
+  window.selfStudyToggleFav=function(e){
+    const w=e.w||'', k=favKey(w);
+    if(!k) return;
+    const i=fav.findIndex(x=>favKey(x.w)===k);
+    if(i>=0){ fav.splice(i,1); save(K.fav,fav); }
+    else { fav.push({w:w, zh:e.zh||'', def:e.def||'', ex:(e.ex&&e.ex[0])||'', t:Date.now()}); save(K.fav,fav); }
+    renderBody();
+  };
+  /* 记录访问过的单元 */
+  function markVisited(){ const u=(typeof state!=='undefined'&&state.unit)?state.unit:''; if(u&&!visited.includes(u)){visited.push(u);save(K.visited,visited);} }
+  markVisited();
+  window.addEventListener('hashchange',()=>setTimeout(markVisited,60));
+
+  const bar=document.createElement('div'); bar.className='selfbar';
+  bar.innerHTML=
+    '<div class="self-panel" id="selfPanel">'+
+      '<h4>📚 自学工具箱</h4>'+
+      '<div class="self-tabs" id="selfTabs">'+
+        '<button type="button" data-tab="stat" class="on">📊 进度</button>'+
+        '<button type="button" data-tab="fav">⭐ 生词本</button>'+
+        '<button type="button" data-tab="note">📝 笔记</button>'+
+        '<button type="button" data-tab="quiz">🎯 自测</button>'+
+      '</div>'+
+      '<div class="self-body" id="selfBody"></div>'+
+      '<div class="self-foot">数据保存在本机浏览器 · 换设备不同步</div>'+
+    '</div>'+
+    '<button class="self-toggle" id="selfToggle" title="自学工具">📚</button>';
+  document.body.appendChild(bar);
+  const body=bar.querySelector('#selfBody');
+  let tab='stat', quizList=[], quizIdx=0, quizShow=false;
+
+  function esc2(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function renderBody(){
+    if(tab==='stat'){
+      const totalV=(typeof DATA!=='undefined')?DATA.length:6;
+      body.innerHTML='<div class="self-stat">'+
+        '<div><b>'+visited.length+'/'+totalV+'</b><span>已学单元</span></div>'+
+        '<div><b>'+fav.length+'</b><span>收藏生词</span></div>'+
+        '<div><b>'+Object.keys(known).length+'</b><span>已掌握</span></div></div>'+
+        '<div class="self-empty" style="text-align:left;line-height:1.9">'+
+        '📖 点击课文或词汇里的高亮单词 → 查看释义弹窗 → ⭐ 收藏进生词本。<br>'+
+        '📝 在「笔记」里按单元记下重点，自动保存。<br>'+
+        '🎯 用「自测」闪卡反复巩固收藏的生词。<br>'+
+        '🔊 支持整篇朗读、逐段点读与例句发音。</div>';
+    } else if(tab==='fav'){
+      if(!fav.length){ body.innerHTML='<div class="self-empty">还没有收藏生词。<br>点课文里的高亮词，在弹窗中点「⭐ 收藏生词」。</div>'; return; }
+      body.innerHTML='<ul class="self-list">'+fav.map((x,i)=>
+        '<li><div class="sw"><b data-speak="'+esc2(x.w)+'">'+esc2(x.w)+'</b>'+
+        '<small>'+esc2(x.zh||x.def||'')+'</small></div>'+
+        '<button type="button" data-del="'+i+'">删除</button></li>').join('')+'</ul>'+
+        '<div class="self-foot"><button type="button" id="favExport" style="border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12px">📄 导出 TXT</button></div>';
+    } else if(tab==='note'){
+      const u=(typeof state!=='undefined'&&state.unit)?state.unit:'home';
+      const label=(typeof unitById==='function'&&u!=='home')?((unitById(u)||{}).title_zh||u):'首页';
+      body.innerHTML='<div class="self-note"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">当前单元：'+esc2(label)+'</div>'+
+        '<textarea id="noteArea" placeholder="记下本单元的重点词汇、长难句、心得体会…">'+esc2(notes[u]||'')+'</textarea>'+
+        '<div class="nsave" id="noteSave"></div></div>';
+    } else if(tab==='quiz'){
+      if(!fav.length){ body.innerHTML='<div class="self-empty">先收藏几个生词，才能开始自测闪卡。</div>'; return; }
+      if(!quizList.length || quizList.length!==fav.length){ quizList=fav.slice(); quizIdx=0; quizShow=false; }
+      const x=quizList[quizIdx];
+      body.innerHTML='<div class="self-quiz"><div style="font-size:11px;color:var(--muted);text-align:center">'+
+        (quizIdx+1)+' / '+quizList.length+' · 点单词朗读</div>'+
+        '<div class="qw" id="qw">'+esc2(x.w)+'</div>'+
+        '<div class="qans" id="qans">'+(quizShow?esc2((x.zh||'')+(x.def?' · '+x.def:'')):'点击「揭晓释义」查看答案')+'</div>'+
+        '<div class="qrow"><button type="button" id="qPrev">← 上一个</button><button type="button" id="qFlip">'+(quizShow?'隐藏答案':'揭晓释义')+'</button><button type="button" id="qNext">下一个 →</button></div>'+
+        '<div class="qrow"><button type="button" id="qKnown">'+(known[favKey(x.w)]?'★ 已掌握':'☆ 标记已掌握')+'</button></div></div>';
+    }
+  }
+  function step(d){ quizIdx=(quizIdx+d+quizList.length)%quizList.length; quizShow=false; renderBody(); }
+
+  bar.querySelector('#selfToggle').onclick=()=>bar.querySelector('#selfPanel').classList.toggle('open');
+  bar.querySelector('#selfTabs').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-tab]'); if(!b) return;
+    tab=b.dataset.tab;
+    bar.querySelectorAll('#selfTabs button').forEach(x=>x.classList.toggle('on',x===b));
+    renderBody();
+  });
+  body.addEventListener('click',e=>{
+    const sp=e.target.closest('[data-speak]');
+    if(sp&&typeof speakWord==='function'){ speakWord(sp.dataset.speak); return; }
+    const dl=e.target.closest('[data-del]');
+    if(dl){ const i=+dl.dataset.del; fav.splice(i,1); save(K.fav,fav); quizList=[]; renderBody(); return; }
+    if(e.target.id==='favExport'){
+      const txt=fav.map(x=>x.w+'\t'+(x.zh||'')+'\t'+(x.def||'')).join('\n');
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+      a.download='我的生词本.txt'; a.click(); URL.revokeObjectURL(a.href); return;
+    }
+    if(e.target.id==='qw'&&typeof speakWord==='function'){ speakWord(quizList[quizIdx].w); return; }
+    if(e.target.id==='qPrev'){ step(-1); return; }
+    if(e.target.id==='qNext'){ step(1); return; }
+    if(e.target.id==='qFlip'){ quizShow=!quizShow; renderBody(); return; }
+    if(e.target.id==='qKnown'){
+      const k=favKey(quizList[quizIdx].w);
+      if(known[k]) delete known[k]; else known[k]=1;
+      save(K.known,known); renderBody(); return;
+    }
+  });
+  body.addEventListener('input',e=>{
+    if(e.target.id==='noteArea'){
+      const u=(typeof state!=='undefined'&&state.unit)?state.unit:'home';
+      notes[u]=e.target.value; save(K.notes,notes);
+      const s=document.getElementById('noteSave'); if(s) s.textContent='已自动保存 ✓';
+    }
+  });
+  renderBody();
+})();
 </script>
 </body>
 </html>
